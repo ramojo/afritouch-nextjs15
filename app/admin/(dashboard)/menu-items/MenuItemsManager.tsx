@@ -5,14 +5,12 @@ import { useRouter } from "next/navigation";
 import {
     CATEGORY_LABELS,
     MENU_CATEGORIES,
-    MENU_ICON_KEYS,
-    MENU_ICON_LABELS,
     MenuCategory,
     MenuIconKey,
     MenuItem,
     normalizeMenuIconKey,
 } from "@/app/types/menu";
-import { MenuIcon } from "@/lib/menu-icons";
+import MenuIconPicker from "./MenuIconPicker";
 import { formatKes } from "@/lib/utils";
 
 type Notice = { kind: "ok" | "error"; text: string } | null;
@@ -250,29 +248,18 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                         </select>
                     </div>
                     <div className="grid gap-1">
-                        <label className="text-sm font-medium" htmlFor="new-icon">Icon</label>
-                        <div className="flex items-center gap-2">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                                <MenuIcon item={newItemPreview} className="h-5 w-5" />
-                            </span>
-                            <select
-                                id="new-icon"
-                                value={newItem.iconKey}
-                                onChange={(e) =>
-                                    setNewItem({
-                                        ...newItem,
-                                        iconKey: normalizeMenuIconKey(e.target.value),
-                                    })
-                                }
-                                className="h-10 flex-1 rounded-md border bg-background px-3 text-sm"
-                            >
-                                {MENU_ICON_KEYS.map((key) => (
-                                    <option key={key} value={key}>
-                                        {MENU_ICON_LABELS[key]}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                        <span className="text-sm font-medium">Icon</span>
+                        <MenuIconPicker
+                            item={newItemPreview}
+                            value={newItem.iconKey}
+                            onChange={(iconKey) =>
+                                setNewItem({
+                                    ...newItem,
+                                    iconKey: normalizeMenuIconKey(iconKey),
+                                })
+                            }
+                            ariaLabel="Choose dish icon"
+                        />
                     </div>
                     <div className="grid gap-1">
                         <label className="text-sm font-medium" htmlFor="new-price">
@@ -318,33 +305,43 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                 </div>
             ) : (
                 <div className="overflow-x-auto rounded-lg border bg-card">
-                    <table className="w-full min-w-[900px] text-sm">
+                    <table className="w-full min-w-[1040px] table-fixed text-sm">
+                        <colgroup>
+                            <col className="w-[30%]" />
+                            <col className="w-[10%]" />
+                            <col className="w-[9%]" />
+                            <col className="w-[8%]" />
+                            <col className="w-[5%]" />
+                            <col className="w-[5%]" />
+                            <col className="w-[17%]" />
+                            <col className="w-[16%]" />
+                        </colgroup>
                         <thead className="bg-muted/50 text-left">
                             <tr>
-                                <th className="px-4 py-3 font-medium">Dish</th>
-                                <th className="px-4 py-3 font-medium">Category</th>
-                                <th className="px-4 py-3 font-medium">Icon</th>
-                                <th className="px-4 py-3 font-medium">Cost / person</th>
-                                <th className="px-4 py-3 font-medium">Available</th>
-                                <th className="px-4 py-3 font-medium">Needs costing</th>
-                                <th className="px-4 py-3 font-medium">Notes</th>
-                                <th className="px-4 py-3 text-right font-medium">Actions</th>
+                                <th className="px-3 py-3 font-medium">Dish</th>
+                                <th className="px-3 py-3 font-medium">Category</th>
+                                <th className="px-3 py-3 text-center font-medium">Icon</th>
+                                <th className="px-3 py-3 font-medium">Cost / person</th>
+                                <th className="px-3 py-3 text-center font-medium">Available</th>
+                                <th className="px-3 py-3 text-center font-medium">Needs costing</th>
+                                <th className="px-3 py-3 font-medium">Notes</th>
+                                <th className="px-3 py-3 text-right font-medium">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {items.map((item) => {
                                 const d = draft(item.id);
                                 return (
-                                    <tr key={item.id} className="border-t">
-                                        <td className="px-4 py-2">
+                                    <tr key={item.id} className="border-t align-middle">
+                                        <td className="px-3 py-2">
                                             <input
                                                 value={d.name}
                                                 onChange={(e) => change(item.id, { name: e.target.value })}
-                                                className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                                                className="w-full min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm"
                                                 aria-label={`Name for ${item.name}`}
                                             />
                                         </td>
-                                        <td className="px-4 py-2">
+                                        <td className="px-3 py-2">
                                             <select
                                                 value={d.category}
                                                 onChange={(e) =>
@@ -352,7 +349,7 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                                                         category: e.target.value as MenuCategory,
                                                     })
                                                 }
-                                                className="rounded-md border bg-background px-2 py-1.5 text-sm"
+                                                className="w-full min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm"
                                                 aria-label={`Category for ${item.name}`}
                                             >
                                                 {MENU_CATEGORIES.map((c) => (
@@ -360,30 +357,20 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                                                 ))}
                                             </select>
                                         </td>
-                                        <td className="px-4 py-2">
-                                            <div className="flex items-center gap-2">
-                                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                                                    <MenuIcon item={d} className="h-4 w-4" />
-                                                </span>
-                                                <select
-                                                    value={normalizeMenuIconKey(d.iconKey)}
-                                                    onChange={(e) =>
-                                                        change(item.id, {
-                                                            iconKey: normalizeMenuIconKey(e.target.value),
-                                                        })
-                                                    }
-                                                    className="min-w-[140px] rounded-md border bg-background px-2 py-1.5 text-sm"
-                                                    aria-label={`Icon for ${item.name}`}
-                                                >
-                                                    {MENU_ICON_KEYS.map((key) => (
-                                                        <option key={key} value={key}>
-                                                            {MENU_ICON_LABELS[key]}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
+                                        <td className="px-3 py-2 text-center">
+                                            <MenuIconPicker
+                                                item={d}
+                                                value={d.iconKey}
+                                                onChange={(iconKey) =>
+                                                    change(item.id, {
+                                                        iconKey: normalizeMenuIconKey(iconKey),
+                                                    })
+                                                }
+                                                ariaLabel={`Icon for ${item.name}`}
+                                                compact
+                                            />
                                         </td>
-                                        <td className="px-4 py-2">
+                                        <td className="px-3 py-2">
                                             <input
                                                 type="number"
                                                 min="0"
@@ -394,11 +381,11 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                                                         pricePerPerson: Number(e.target.value) || 0,
                                                     })
                                                 }
-                                                className="w-28 rounded-md border bg-background px-2 py-1.5 text-sm"
+                                                className="w-full min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm"
                                                 aria-label={`Cost per person for ${item.name}`}
                                             />
                                         </td>
-                                        <td className="px-4 py-2">
+                                        <td className="px-3 py-2 text-center">
                                             <input
                                                 type="checkbox"
                                                 checked={d.active}
@@ -407,33 +394,33 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                                                 aria-label={`Available: ${item.name}`}
                                             />
                                         </td>
-                                        <td className="px-4 py-2">
+                                        <td className="px-3 py-2 text-center">
                                             <input
                                                 type="checkbox"
                                                 checked={d.needsCosting}
                                                 onChange={(e) =>
                                                     change(item.id, { needsCosting: e.target.checked })
                                                 }
-                                                className="h-4 w-4"
+                                                className="h-4 w-4 accent-primary"
                                                 aria-label={`Needs costing: ${item.name}`}
                                             />
                                         </td>
-                                        <td className="px-4 py-2">
+                                        <td className="px-3 py-2">
                                             <input
                                                 value={d.notes}
                                                 onChange={(e) => change(item.id, { notes: e.target.value })}
-                                                className="w-full min-w-[120px] rounded-md border bg-background px-2 py-1.5 text-sm"
+                                                className="w-full min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm"
                                                 placeholder="—"
                                                 aria-label={`Notes for ${item.name}`}
                                             />
                                         </td>
-                                        <td className="px-4 py-2">
-                                            <div className="flex items-center justify-end gap-2">
+                                        <td className="px-3 py-2">
+                                            <div className="flex items-center justify-end gap-1 whitespace-nowrap">
                                                 <button
                                                     type="button"
                                                     onClick={() => save(item.id)}
                                                     disabled={!isDirty(item.id) || busyId === item.id}
-                                                    className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+                                                    className="rounded-md bg-primary px-2 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
                                                 >
                                                     Save
                                                 </button>
@@ -447,7 +434,7 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                                                         })
                                                     }
                                                     disabled={!isDirty(item.id)}
-                                                    className="rounded-md border px-2 py-1.5 text-xs hover:bg-muted disabled:opacity-40"
+                                                    className="rounded-md border px-1.5 py-1.5 text-xs hover:bg-muted disabled:opacity-40"
                                                 >
                                                     Undo
                                                 </button>
@@ -455,7 +442,7 @@ export default function MenuItemsManager({ initialItems }: { initialItems: MenuI
                                                     type="button"
                                                     onClick={() => remove(item.id)}
                                                     disabled={busyId === item.id}
-                                                    className="rounded-md border px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                                    className="rounded-md border px-1.5 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
                                                 >
                                                     Delete
                                                 </button>

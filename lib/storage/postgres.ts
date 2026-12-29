@@ -13,7 +13,16 @@ import { Quote, QuoteInput, QuotePatch, QuoteLineItem } from "@/app/types/quote"
 import { Role, User, UserPublic } from "@/lib/users-types";
 import { itemIdFromName } from "@/lib/menu-catalog";
 import { estimatedQuoteTotal } from "@/lib/menu-catalog";
-import { PackageStore, MenuItemStore, QuoteStore, Storage, UserStore } from "./types";
+import {
+    AuditLogStore,
+    PackageStore,
+    MenuItemStore,
+    QuoteStore,
+    SessionStore,
+    Storage,
+    UserStore,
+} from "./types";
+import { AuditEntry, AuditLogInput } from "@/lib/audit-types";
 
 let pool: Pool | null = null;
 let initPromise: Promise<void> | null = null;
@@ -646,11 +655,141 @@ const pgQuoteStore: QuoteStore = {
     },
 };
 
+/* -------------------------------------------------------------------------- */
+/*  Sessions & audit log                                                      */
+/* -------------------------------------------------------------------------- */
+
+const pgSessionStore: SessionStore = {
+    async get(id) {
+        await ensureSchema();
+        const { rows } = await getPool().query<{
+            id: string;
+            user_id: string;
+            expires_at: Date;
+        }>("SELECT id, user_id, expires_at FROM sessions WHERE id = $1", [id]);
+        return rows.length
+            ? {
+                  id: rows[0].id,
+                  userId: rows[0].user_id,
+                  expiresAt: rows[0].expires_at.toISOString(),
+              }
+            : null;
+    },
+    async create(session) {
+        await ensureSchema();
+        await getPool().query(
+            `INSERT INTO sessions (id, user_id, expires_at)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (id) DO UPDATE SET expires_at = EXCLUDED.expires_at`,
+            [session.id, session.userId, new Date(session.expiresAt)],
+        );
+    },
+    async delete(id) {
+        await ensureSchema();
+        await getPool().query("DELETE FROM sessions WHERE id = $1", [id]);
+    },
+    async deleteForUser(userId) {
+        await ensureSchema();
+        await getPool().query("DELETE FROM sessions WHERE user_id = $1", [userId]);
+    },
+};
+
+interface AuditLogRow {
+    id: string;
+    actor_id: string;
+    actor_name: string;
+    actor_role: string;
+    action: string;
+    target_type: string;
+    target_id: string | null;
+    summary: string;
+    changes: unknown;
+    metadata: unknown;
+    created_at: Date;
+}
+
+const AUDIT_COLS = `id, actor_id, actor_name, actor_role, action, target_type,
+    target_id, summary, changes, metadata, created_at`;
+
+function rowToAudit(r: AuditLogRow): AuditEntry {
+    return {
+        id: r.id,
+        actorId: r.actor_id,
+        actorName: r.actor_name,
+        actorRole: r.actor_role,
+        action: r.action,
+        targetType: r.target_type,
+        targetId: r.target_id,
+        summary: r.summary,
+        changes:
+            r.changes && typeof r.changes === "object"
+                ? (r.changes as AuditEntry["changes"])
+                : null,
+        metadata:
+            r.metadata && typeof r.metadata === "object"
+                ? (r.metadata as AuditEntry["metadata"])
+                : null,
+        createdAt: r.created_at.toISOString(),
+    };
+}
+
+const pgAuditLogStore: AuditLogStore = {
+    async list(opts) {
+        await ensureSchema();
+        const conditions: string[] = [];
+        const params: unknown[] = [];
+        let i = 1;
+        if (opts?.action) {
+            conditions.push(`action = $${i++}`);
+            params.push(opts.action);
+        }
+        if (opts?.actorId) {
+            conditions.push(`actor_id = $${i++}`);
+            params.push(opts.actorId);
+        }
+        const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+        const limitClause = opts?.limit ? `LIMIT $${i++}` : "";
+        const offsetClause = opts?.offset ? `OFFSET $${i++}` : "";
+        if (opts?.limit) params.push(opts.limit);
+        if (opts?.offset) params.push(opts.offset);
+        const { rows } = await getPool().query<AuditLogRow>(
+            `SELECT ${AUDIT_COLS} FROM audit_logs ${where}
+             ORDER BY created_at DESC ${limitClause} ${offsetClause}`,
+            params,
+        );
+        return rows.map(rowToAudit);
+    },
+    async create(input: AuditLogInput) {
+        await ensureSchema();
+        const { rows } = await getPool().query<AuditLogRow>(
+            `INSERT INTO audit_logs
+                (actor_id, actor_name, actor_role, action, target_type, target_id,
+                 summary, changes, metadata)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+             RETURNING ${AUDIT_COLS}`,
+            [
+                input.actorId,
+                input.actorName,
+                input.actorRole,
+                input.action,
+                input.targetType,
+                input.targetId ?? null,
+                input.summary ?? "",
+                input.changes ? JSON.stringify(input.changes) : null,
+                input.metadata ? JSON.stringify(input.metadata) : null,
+            ],
+        );
+        return rowToAudit(rows[0]);
+    },
+};
+
 const pgStorage: Storage = {
     packages: pgPackageStore,
     menuItems: pgMenuItemStore,
     quotes: pgQuoteStore,
     users: pgUserStore,
+    sessions: pgSessionStore,
+    auditLogs: pgAuditLogStore,
 };
 
 export default pgStorage;

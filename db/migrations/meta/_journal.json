@@ -29,6 +29,13 @@
       "when": 1795854494261,
       "tag": "0003_big_zuras",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798093543904,
+      "tag": "0004_outgoing_namor",
+      "breakpoints": true
     }
   ]
 }

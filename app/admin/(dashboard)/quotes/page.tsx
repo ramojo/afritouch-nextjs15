@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { listQuotes } from "@/lib/quotes";
+import { requirePagePermission } from "@/lib/auth/guards";
 import { formatKes } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function QuotesPage() {
+    await requirePagePermission("quotes:read");
     const quotes = await listQuotes();
 
     return (
@@ -57,7 +59,7 @@ export default async function QuotesPage() {
                                             : "Awaiting costing"}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="rounded-full bg-secondary/60 px-2 py-0.5 text-xs capitalize text-primary">
+                                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium capitalize text-primary">
                                             {q.status}
                                         </span>
                                     </td>

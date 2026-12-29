@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import { getSession, managesUsersExternally } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth/guards";
 import { getUser } from "@/lib/users";
 import ChangePasswordForm from "./ChangePasswordForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
+    await requirePagePermission("admin:access");
     if (managesUsersExternally) {
         // Clerk owns the profile UI; send users to its dashboard.
         redirect("/admin");
@@ -38,7 +40,7 @@ export default async function ProfilePage() {
                     </p>
                     <p className="text-sm">
                         <span className="text-muted-foreground">Role: </span>
-                        <span className="rounded-full bg-secondary text-primary px-2 py-0.5 text-xs">
+                        <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium">
                             {me.role}
                         </span>
                     </p>

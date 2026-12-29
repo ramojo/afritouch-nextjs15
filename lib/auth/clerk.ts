@@ -9,7 +9,7 @@ function readRole(metadata: unknown): Role {
         "role" in metadata
     ) {
         const r = (metadata as { role?: unknown }).role;
-        if (r === "admin" || r === "superadmin") return r;
+        if (r === "viewer" || r === "admin" || r === "superadmin") return r;
     }
     // Default Clerk users to plain admin so they can manage packages.
     return "admin";

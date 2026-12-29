@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/users";
+import { requirePagePermission } from "@/lib/auth/guards";
 import UserForm from "../UserForm";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export default async function EditUserPage({
 }: {
     params: Promise<{ id: string }>;
 }) {
+    await requirePagePermission("users:read");
     const { id } = await params;
     const user = await getUser(id);
     if (!user) notFound();

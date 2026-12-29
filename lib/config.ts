@@ -69,9 +69,11 @@ export const config = {
         ),
         // local
         secret: process.env.ADMIN_SECRET || "change-me-in-production-please",
+        sessionTtlSeconds: 60 * 60 * 24 * 7,
         bootstrap: {
             username: (process.env.ADMIN_USERNAME || "admin").toLowerCase(),
             password: process.env.ADMIN_PASSWORD || "afritouch-admin",
+            passwordConfigured: Boolean(process.env.ADMIN_PASSWORD),
         },
     },
     site: {

@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import storage from "./storage";
 import { config } from "./config";
+import { revokeSessionsForUser } from "./auth/local-sessions";
+import { isRole } from "./auth/permissions";
 import { Role, User, UserPublic } from "./users-types";
 
 export type { Role, User, UserPublic };
@@ -21,7 +23,13 @@ async function bootstrap(): Promise<void> {
     const existing = await storage.users.list();
     if (existing.length > 0) return;
 
-    const { username, password } = config.auth.bootstrap;
+    const { username, password, passwordConfigured } = config.auth.bootstrap;
+    if (process.env.NODE_ENV === "production" && !passwordConfigured) {
+        console.warn(
+            "[users] Refusing to create a bootstrap superadmin with the default password in production. Set ADMIN_PASSWORD.",
+        );
+        return;
+    }
     const salt = makeSalt();
     await storage.users.create({
         username,
@@ -85,7 +93,7 @@ export async function createUser(input: {
     if (!input.password || input.password.length < 6) {
         throw new Error("Password must be at least 6 characters");
     }
-    if (input.role !== "admin" && input.role !== "superadmin") {
+    if (!isRole(input.role)) {
         throw new Error("Invalid role");
     }
     const salt = makeSalt();
@@ -129,7 +137,10 @@ export async function updateUser(
         patch.passwordHash = hashPassword(input.password, salt);
     }
 
-    return storage.users.update(id, patch);
+    const updated = await storage.users.update(id, patch);
+    // Changing a password or role must invalidate existing sessions immediately.
+    if (patch.passwordHash || patch.role) await revokeSessionsForUser(id);
+    return updated;
 }
 
 export async function changeOwnPassword(
@@ -158,6 +169,7 @@ export async function changeOwnPassword(
         salt,
         passwordHash: hashPassword(newPassword, salt),
     });
+    await revokeSessionsForUser(id);
     return true;
 }
 
@@ -171,5 +183,7 @@ export async function deleteUser(id: string): Promise<boolean> {
             throw new Error("Cannot delete the last superadmin");
         }
     }
-    return storage.users.delete(id);
+    const deleted = await storage.users.delete(id);
+    if (deleted) await revokeSessionsForUser(id);
+    return deleted;
 }

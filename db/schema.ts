@@ -7,9 +7,10 @@
  * Tables:
  *   - packages    : Catering menu packages (Bronze, Silver, Gold, etc.)
  *   - menu_items  : Priced dish catalog used by the custom menu builder
- *   - users       : Admin / superadmin accounts for the dashboard
+ *   - users       : Admin / superadmin / viewer accounts for the dashboard
  *   - quotes      : Customer quote / inquiry submissions from the public site
- *   - sessions    : Optional persistent login sessions for local auth
+ *   - sessions    : Persistent login sessions for local auth
+ *   - audit_logs  : Append-only record of who changed what in the admin area
  */
 
 import { sql } from "drizzle-orm";
@@ -30,7 +31,7 @@ import {
 /*  Enums                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export const userRole = pgEnum("user_role", ["admin", "superadmin"]);
+export const userRole = pgEnum("user_role", ["viewer", "admin", "superadmin"]);
 
 export const quoteStatus = pgEnum("quote_status", [
     "new",
@@ -239,6 +240,39 @@ export const sessions = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/*  Audit log                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Append-only trail of administrative actions. `changes` stores a sanitised
+ * before/after diff so price edits and role changes can be attributed to a
+ * specific actor. Never store passwords or session tokens here.
+ */
+export const auditLogs = pgTable(
+    "audit_logs",
+    {
+        id: uuid("id").primaryKey().defaultRandom(),
+        actorId: text("actor_id").notNull(),
+        actorName: text("actor_name").notNull(),
+        actorRole: text("actor_role").notNull(),
+        action: text("action").notNull(),
+        targetType: text("target_type").notNull(),
+        targetId: text("target_id"),
+        summary: text("summary").notNull().default(""),
+        changes: jsonb("changes").$type<Record<string, unknown>>(),
+        metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+        createdAt: timestamp("created_at", { withTimezone: true })
+            .notNull()
+            .defaultNow(),
+    },
+    (t) => ({
+        createdAtIdx: index("audit_logs_created_at_idx").on(t.createdAt),
+        actorIdx: index("audit_logs_actor_id_idx").on(t.actorId),
+        actionIdx: index("audit_logs_action_idx").on(t.action),
+    }),
+);
+
+/* -------------------------------------------------------------------------- */
 /*  Inferred row types                                                        */
 /* -------------------------------------------------------------------------- */
 
@@ -256,3 +290,6 @@ export type NewQuoteRow = typeof quotes.$inferInsert;
 
 export type SessionRow = typeof sessions.$inferSelect;
 export type NewSessionRow = typeof sessions.$inferInsert;
+
+export type AuditLogRow = typeof auditLogs.$inferSelect;
+export type NewAuditLogRow = typeof auditLogs.$inferInsert;

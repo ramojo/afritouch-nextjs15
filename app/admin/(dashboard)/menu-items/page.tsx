@@ -1,9 +1,11 @@
 import { listMenuItems } from "@/lib/menu-items";
+import { requirePagePermission } from "@/lib/auth/guards";
 import MenuItemsManager from "./MenuItemsManager";
 
 export const dynamic = "force-dynamic";
 
 export default async function MenuItemsPage() {
+    await requirePagePermission("menu:read");
     const items = await listMenuItems();
 
     return (

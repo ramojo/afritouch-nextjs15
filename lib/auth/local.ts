@@ -1,15 +1,24 @@
 import crypto from "crypto";
-import { cookies } from "next/headers";
 import { config } from "@/lib/config";
-import { Role } from "@/lib/users-types";
-import { AuthAdapter, SessionPayload } from "./types";
+import { isRole } from "@/lib/auth/permissions";
+import type { SessionPayload } from "./types";
 
 export const SESSION_COOKIE = "admin_session";
 
-const SECRET = config.auth.secret;
+const DEFAULT_SECRET = "change-me-in-production-please";
+
+function getSecret(): string {
+    const secret = config.auth.secret;
+    if (process.env.NODE_ENV === "production" && secret === DEFAULT_SECRET) {
+        throw new Error(
+            "ADMIN_SECRET must be set to a strong, unique value in production",
+        );
+    }
+    return secret;
+}
 
 function sign(value: string): string {
-    return crypto.createHmac("sha256", SECRET).update(value).digest("hex");
+    return crypto.createHmac("sha256", getSecret()).update(value).digest("hex");
 }
 
 function b64url(s: string): string {
@@ -20,7 +29,15 @@ function fromB64url(s: string): string {
     return Buffer.from(s, "base64url").toString();
 }
 
+/**
+ * Create a signed, expiring session token. Stateless verification (used by the
+ * proxy for optimistic checks) checks the signature and expiry; server-side
+ * checks additionally verify the session record and current user role.
+ */
 export function makeSessionToken(payload: SessionPayload): string {
+    if (!payload.sid || !payload.exp) {
+        throw new Error("Session token requires sid and exp");
+    }
     const encoded = b64url(JSON.stringify(payload));
     return `${encoded}.${sign(encoded)}`;
 }
@@ -34,9 +51,9 @@ export function verifySessionToken(
     const payload = token.slice(0, i);
     const sig = token.slice(i + 1);
     if (!payload || !sig) return null;
-    const expected = sign(payload);
-    if (sig.length !== expected.length) return null;
     try {
+        const expected = sign(payload);
+        if (sig.length !== expected.length) return null;
         if (
             !crypto.timingSafeEqual(
                 Buffer.from(sig, "hex"),
@@ -51,32 +68,28 @@ export function verifySessionToken(
     try {
         const parsed = JSON.parse(fromB64url(payload)) as Partial<SessionPayload>;
         if (
-            typeof parsed?.userId === "string" &&
-            (parsed.role === "admin" || parsed.role === "superadmin")
+            typeof parsed?.userId !== "string" ||
+            !parsed.userId ||
+            typeof parsed.sid !== "string" ||
+            !parsed.sid ||
+            typeof parsed.exp !== "number" ||
+            !Number.isFinite(parsed.exp) ||
+            parsed.exp <= Math.floor(Date.now() / 1000) ||
+            !isRole(parsed.role)
         ) {
-            return {
-                userId: parsed.userId,
-                role: parsed.role as Role,
-                username:
-                    typeof parsed.username === "string"
-                        ? parsed.username
-                        : undefined,
-            };
+            return null;
         }
+        return {
+            userId: parsed.userId,
+            role: parsed.role,
+            username:
+                typeof parsed.username === "string"
+                    ? parsed.username
+                    : undefined,
+            sid: parsed.sid,
+            exp: parsed.exp,
+        };
     } catch {
-        /* fall through */
+        return null;
     }
-    return null;
 }
-
-const localAdapter: AuthAdapter = {
-    provider: "local",
-    managesUsersExternally: false,
-    async getSession() {
-        const c = await cookies();
-        const token = c.get(SESSION_COOKIE)?.value;
-        return verifySessionToken(token);
-    },
-};
-
-export default localAdapter;

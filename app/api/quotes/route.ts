@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listQuotes } from "@/lib/quotes";
 import { QUOTE_STATUSES } from "@/app/types/quote";
-import { getSession } from "@/lib/auth";
+import { authorizeApi } from "@/lib/auth/guards";
 
 export async function GET(req: NextRequest) {
-    if (!(await getSession())) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await authorizeApi("quotes:read", req);
+    if (!auth.ok) return auth.response;
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") ?? undefined;
     const limitParam = searchParams.get("limit");

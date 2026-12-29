@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPackage } from "@/lib/packages";
+import { requirePagePermission } from "@/lib/auth/guards";
 import PackageForm from "../../PackageForm";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export default async function EditPackagePage({
 }: {
     params: Promise<{ id: string }>;
 }) {
+    await requirePagePermission("packages:read");
     const { id } = await params;
     const pkg = await getPackage(id);
     if (!pkg) notFound();

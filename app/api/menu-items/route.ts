@@ -12,7 +12,8 @@ import {
     MENU_CATEGORIES,
     isMenuIconKey,
 } from "@/app/types/menu";
-import { getSession } from "@/lib/auth";
+import { authorizeApi } from "@/lib/auth/guards";
+import { recordAudit } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
@@ -34,9 +35,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-    if (!(await getSession())) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await authorizeApi("menu:write", req);
+    if (!auth.ok) return auth.response;
     const { searchParams } = new URL(req.url);
     const action = searchParams.get("action");
 
@@ -45,10 +45,22 @@ export async function POST(req: NextRequest) {
         const packages = await listPackages();
         const catalog = catalogFromPackages(packages);
         const count = await bulkCreateMenuItems(catalog);
+        await recordAudit(auth.session, {
+            action: "menu_items.seeded",
+            targetType: "menu_item",
+            summary: `Seeded ${count} menu items from packages`,
+            metadata: { count },
+        });
         return NextResponse.json({ seeded: count });
     }
     if (action === "clear") {
         const count = await clearAllMenuItems();
+        await recordAudit(auth.session, {
+            action: "menu_items.cleared",
+            targetType: "menu_item",
+            summary: `Cleared ${count} menu items`,
+            metadata: { count },
+        });
         return NextResponse.json({ cleared: count });
     }
 
@@ -79,6 +91,16 @@ export async function POST(req: NextRequest) {
     }
     try {
         const item = await createMenuItem(body as MenuItemInput);
+        await recordAudit(auth.session, {
+            action: "menu_item.created",
+            targetType: "menu_item",
+            targetId: item.id,
+            summary: `Created "${item.name}" at KES ${item.pricePerPerson}/person`,
+            changes: {
+                pricePerPerson: { after: item.pricePerPerson },
+                category: { after: item.category },
+            },
+        });
         return NextResponse.json(item, { status: 201 });
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to create";

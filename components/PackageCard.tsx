@@ -2,24 +2,24 @@ import React from 'react';
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Utensils, Leaf, Coffee, Wine, ChefHat } from "lucide-react";
+import { packageAccent, packageAccentSoft } from "@/lib/brand";
 
 interface MenuSectionProps {
     title: string;
     items: string[];
     icon: React.ReactNode;
-    colorClass?: string;
 }
 
-const MenuSection = ({ title, items, icon, colorClass = "text-primary" }: MenuSectionProps) => {
+const MenuSection = ({ title, items, icon }: MenuSectionProps) => {
     if (!items || items.length === 0) return null;
     return (
         <div className="mb-4 last:mb-0">
-            <h4 className={`flex items-center gap-2 mb-2 font-serif text-lg font-semibold ${colorClass}`}>
-                {icon} {title}
+            <h4 className="flex items-center gap-2 mb-2 font-serif text-lg font-semibold text-wine dark:text-saffron-light">
+                <span className="text-brand-green">{icon}</span> {title}
             </h4>
             <ul className="pl-8 space-y-1 list-none">
                 {items.map((item, idx) => (
-                    <li key={idx} className="relative text-muted-foreground text-sm md:text-base before:content-['•'] before:absolute before:-left-4 before:text-secondary">
+                    <li key={idx} className="relative text-muted-foreground text-sm md:text-base before:content-['•'] before:absolute before:-left-4 before:text-brand-leaf">
                         {item}
                     </li>
                 ))}
@@ -37,27 +37,40 @@ export interface PackageData {
     vegetables: string[];
     dessert?: string[];
     drinks?: string[];
-    color: string; // Tailwind class for border/accent
+    color: string;
 }
 
 const PackageCard = ({ pkg }: { pkg: PackageData }) => {
+    const accent = packageAccent(pkg.color);
+    const softBg = packageAccentSoft(pkg.color);
+
     return (
-        <Card className={`overflow-hidden border-t-4 shadow-lg hover:shadow-xl transition-all duration-300 ${pkg.color}`}>
-            <CardHeader className="text-center bg-muted/30 pb-6">
-                <Badge variant="outline" className="w-fit mx-auto mb-2 border-primary/20 bg-background text-primary font-serif">
+        <Card
+            className="surface-elevated overflow-hidden border-t-4 transition-all duration-300"
+            style={{ borderTopColor: accent }}
+        >
+            <CardHeader
+                className="text-center pb-6 border-b border-border/60"
+                style={{ background: `linear-gradient(180deg, ${softBg} 0%, transparent 100%)` }}
+            >
+                <Badge
+                    variant="outline"
+                    className="w-fit mx-auto mb-2 border-transparent font-sans text-[11px] font-semibold uppercase tracking-[0.16em]"
+                    style={{ backgroundColor: softBg, color: accent }}
+                >
                     Premium Catering
                 </Badge>
-                <CardTitle className="text-3xl font-serif font-bold text-primary tracking-wide">
+                <CardTitle className="text-3xl font-serif font-semibold text-foreground tracking-tight">
                     {pkg.name}
                 </CardTitle>
-                <div className="mt-2 text-2xl font-bold text-secondary">
+                <div className="mt-2 font-serif text-2xl font-semibold text-brand-green tabular-nums">
                     {pkg.price}
                 </div>
                 {pkg.description && (
                     <p className="text-muted-foreground italic mt-2 text-sm">{pkg.description}</p>
                 )}
             </CardHeader>
-            <CardContent className="p-6 md:p-8 space-y-6 bg-gradient-to-b from-background to-muted/10">
+            <CardContent className="p-6 md:p-8 space-y-6 bg-card">
                 <MenuSection
                     title="Starch"
                     items={pkg.starch}
