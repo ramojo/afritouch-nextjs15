@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { listPackages } from "@/lib/packages";
 import { listMenuItems } from "@/lib/menu-items";
+import { requirePagePermission } from "@/lib/auth/guards";
 import ImportFromPackages from "./ImportFromPackages";
 
 export const dynamic = "force-dynamic";
 
 export default async function ImportFromPackagesPage() {
+    await requirePagePermission("menu:read");
     const [packages, items] = await Promise.all([
         listPackages(),
         listMenuItems(),

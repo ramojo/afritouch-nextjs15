@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getQuote } from "@/lib/quotes";
+import { requirePagePermission } from "@/lib/auth/guards";
 import QuoteCostEditor from "./QuoteCostEditor";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export default async function QuoteDetailPage({
 }: {
     params: Promise<{ id: string }>;
 }) {
+    await requirePagePermission("quotes:read");
     const { id } = await params;
     const quote = await getQuote(id);
     if (!quote) notFound();
@@ -28,7 +30,7 @@ export default async function QuoteDetailPage({
                         Submitted {new Date(quote.createdAt).toLocaleString("en-KE")}
                     </p>
                 </div>
-                <span className="rounded-full bg-secondary px-3 py-1 text-xs capitalize text-primary">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium capitalize text-primary">
                     {quote.kind} menu
                 </span>
             </div>

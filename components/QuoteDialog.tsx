@@ -50,6 +50,8 @@ const QuoteDialog = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
+    const [submittedName, setSubmittedName] = useState("");
+    const [fallbackRef, setFallbackRef] = useState<string | null>(null);
 
     useEffect(() => {
         if (guestCount != null) setGuestCountInput(String(guestCount));
@@ -122,6 +124,8 @@ const QuoteDialog = ({
                         `Notes: ${notes || "N/A"}`
                     );
                     window.open(`mailto:info@afritouchcaterers.co.ke?subject=${subject}&body=${body}`, "_blank");
+                    setSubmittedName(name);
+                    setFallbackRef(null);
                     setSuccess(true);
                     resetForm();
                     setIsSubmitting(false);
@@ -135,6 +139,8 @@ const QuoteDialog = ({
                 );
             }
 
+            setSubmittedName(name);
+            setFallbackRef(typeof data?.reference === "string" ? data.reference : null);
             setSuccess(true);
             resetForm();
         } catch (err) {
@@ -182,14 +188,19 @@ const QuoteDialog = ({
                 </DialogHeader>
                 {success ? (
                     <div className="flex flex-col items-center gap-3 py-10 text-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl text-green-600">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-green/12 text-3xl text-brand-green">
                             ✓
                         </div>
                         <h3 className="font-serif text-xl text-primary">Request sent!</h3>
                         <p className="max-w-sm text-sm text-muted-foreground">
-                            Thank you, {name || "there"}. We&apos;ve received your request and
+                            Thank you, {submittedName || "there"}. We&apos;ve received your request and
                             will get back to you shortly at the contact details you provided.
                         </p>
+                        {fallbackRef && (
+                            <p className="text-xs text-muted-foreground">
+                                Recovery reference: <code>{fallbackRef.slice(0, 8)}</code>
+                            </p>
+                        )}
                         <Button
                             type="button"
                             onClick={() => handleOpenChange(false)}
@@ -216,7 +227,7 @@ const QuoteDialog = ({
                                 <span>{estimate != null ? formatKes(estimate) : "Awaiting costing"}</span>
                             </div>
                             {pendingCount > 0 && (
-                                <p className="mt-2 text-xs text-amber-700">
+                                <p className="mt-2 text-xs text-wine dark:text-saffron-light">
                                     {pendingCount} dish{pendingCount === 1 ? "" : "es"} still need costing. We&apos;ll confirm the final price with you.
                                 </p>
                             )}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import type { Role, UserPublic } from "@/lib/users";
+import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/auth/permissions";
 
 export default function UserForm({
     mode,
@@ -88,11 +89,12 @@ export default function UserForm({
                     onChange={(e) => setRole(e.target.value as Role)}
                     className="w-full rounded-md border bg-background px-3 py-2 text-sm"
                 >
-                    <option value="admin">admin</option>
-                    <option value="superadmin">superadmin</option>
+                    <option value="viewer">{ROLE_LABELS.viewer}</option>
+                    <option value="admin">{ROLE_LABELS.admin}</option>
+                    <option value="superadmin">{ROLE_LABELS.superadmin}</option>
                 </select>
                 <p className="text-xs text-muted-foreground">
-                    Superadmins can manage users in addition to packages.
+                    {ROLE_DESCRIPTIONS[role]}
                 </p>
             </div>
 

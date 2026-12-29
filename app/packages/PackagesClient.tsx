@@ -15,41 +15,44 @@ import {
     ChefHat,
     Check,
     ArrowRight,
+    Sparkles,
 } from "lucide-react";
 import QuoteDialog from "@/components/QuoteDialog";
 import { Reveal } from "@/components/gallery/reveal";
 import { Package } from "@/app/types/package";
+import { packageAccent, packageAccentSoft } from "@/lib/brand";
 
 const MenuSection = ({
     title,
     items,
     icon,
-    colorClass = "text-primary",
 }: {
     title: string;
     items: string[];
     icon: React.ReactNode;
-    colorClass?: string;
 }) => {
     if (!items || items.length === 0) return null;
     return (
-        <div className="mb-5 last:mb-0">
-            <h4
-                className={`flex items-center gap-2 mb-2.5 font-serif text-base font-semibold ${colorClass}`}
-            >
-                {icon} {title}
-            </h4>
-            <div className="grid grid-cols-1 gap-x-1 gap-y-1 px-8">
-                {items.map((item, idx) => (
-                    <div
-                        key={idx}
-                        className="flex items-start gap-2 text-muted-foreground text-md"
-                    >
-                        <Check className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
-                        <span>{item}</span>
-                    </div>
-                ))}
+        <div className="space-y-3">
+            <div className="flex items-center gap-2.5 border-b border-border/80 pb-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-green/10 text-brand-green">
+                    {icon}
+                </span>
+                <h4 className="font-serif text-lg font-semibold text-wine dark:text-saffron-light">
+                    {title}
+                </h4>
             </div>
+            <ul className="space-y-2 pl-1">
+                {items.map((item, idx) => (
+                    <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/85"
+                    >
+                        <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-leaf" />
+                        <span>{item}</span>
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 };
@@ -57,7 +60,7 @@ const MenuSection = ({
 export default function PackagesClient({ packages }: { packages: Package[] }) {
     if (packages.length === 0) {
         return (
-            <div className="min-h-screen pt-24 px-4 text-center">
+            <div className="min-h-screen pt-28 px-4 text-center">
                 <p className="text-muted-foreground">
                     No packages have been published yet.
                 </p>
@@ -68,161 +71,192 @@ export default function PackagesClient({ packages }: { packages: Package[] }) {
     const defaultId = packages.find((p) => p.popular)?.id ?? packages[0].id;
 
     return (
-        <div className="min-h-screen bg-linear-to-b from-background to-muted/20 pt-24 py-10 px-4 md:px-8">
-            <div className="max-w-6xl mx-auto space-y-6">
+        <div className="min-h-screen bg-background pt-28 pb-24 px-4 md:px-8">
+            <div className="max-w-5xl mx-auto space-y-10">
                 <Reveal className="text-center space-y-3">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary">
-                        Curated Catering Packages
+                    <p className="eyebrow">Our menus</p>
+                    <h1 className="text-4xl md:text-5xl font-semibold font-serif tracking-tight text-foreground">
+                        Curated Catering{" "}
+                        <span className="italic font-normal text-wine dark:text-saffron-light">
+                            Packages
+                        </span>
                     </h1>
-                    <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                        Explore our carefully designed menus. Select a package
-                        to see the delicious details.
+                    <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+                        Thoughtfully balanced menus for corporate lunches, weddings
+                        and celebrations. Choose a tier below to explore every course.
                     </p>
                 </Reveal>
 
                 <Tabs defaultValue={defaultId} className="w-full">
-                    <TabsList className="w-full flex h-auto flex-wrap justify-center gap-2 bg-transparent mb-5">
-                        {packages.map((pkg) => (
-                            <TabsTrigger
-                                key={pkg.id}
-                                value={pkg.id}
-                                className="px-6 py-3 rounded-full text-base border border-transparent data-[state=active]:border-primary/20 data-[state=active]:bg-white data-[state=active]:shadow-lg transition-all"
-                            >
-                                {pkg.name}
-                            </TabsTrigger>
-                        ))}
+                    <TabsList className="w-full flex h-auto flex-wrap justify-center gap-2 bg-transparent mb-8 p-0">
+                        {packages.map((pkg) => {
+                            const accent = packageAccent(pkg.color);
+                            return (
+                                <TabsTrigger
+                                    key={pkg.id}
+                                    value={pkg.id}
+                                    className="rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-muted-foreground shadow-sm transition-all hover:text-foreground hover:border-brand-green/40 data-[state=active]:border-brand-green data-[state=active]:bg-brand-green data-[state=active]:text-white data-[state=active]:shadow-md"
+                                >
+                                    <span
+                                        className="mr-2 inline-block h-2 w-2 rounded-full ring-1 ring-black/10"
+                                        style={{ backgroundColor: accent }}
+                                        aria-hidden="true"
+                                    />
+                                    {pkg.name}
+                                </TabsTrigger>
+                            );
+                        })}
                     </TabsList>
 
-                    {packages.map((pkg) => (
-                        <TabsContent
-                            key={pkg.id}
-                            value={pkg.id}
-                            className="animate-in fade-in slide-in-from-bottom-4 duration-500"
-                        >
-                            <Card
-                                className={`overflow-hidden border-t-8 shadow-2xl ${pkg.color}`}
+                    {packages.map((pkg) => {
+                        const accent = packageAccent(pkg.color);
+                        const softBg = packageAccentSoft(pkg.color);
+                        return (
+                            <TabsContent
+                                key={pkg.id}
+                                value={pkg.id}
+                                className="animate-in fade-in duration-300"
                             >
-                                <CardHeader className="text-center bg-muted/10 pb-6 pt-6 relative">
-                                    {pkg.popular && (
-                                        <Badge className="w-fit mx-auto mb-3 bg-secondary text-primary hover:bg-secondary/90">
-                                            Most Popular Choice
-                                        </Badge>
-                                    )}
-                                    <h2 className="text-3xl font-serif font-bold text-primary mb-2">
-                                        {pkg.name}
-                                    </h2>
-                                    <p className="text-3xl font-bold text-secondary">
-                                        {pkg.price}{" "}
-                                        <span className="text-lg font-normal text-muted-foreground">
-                                            / person
-                                        </span>
-                                    </p>
-                                    {pkg.description && (
-                                        <p className="text-muted-foreground max-w-lg mx-auto mt-3 italic">
-                                            {pkg.description}
+                                <Card
+                                    className="surface-elevated overflow-hidden border-t-4"
+                                    style={{ borderTopColor: accent }}
+                                >
+                                    <CardHeader
+                                        className="relative px-6 pb-8 pt-9 text-center md:px-10 border-b border-border/70"
+                                        style={{
+                                            background: `linear-gradient(180deg, ${softBg} 0%, transparent 100%)`,
+                                        }}
+                                    >
+                                        <div className="flex items-center justify-center gap-2 mb-3">
+                                            <Badge
+                                                variant="outline"
+                                                className="rounded-full border-transparent px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]"
+                                                style={{
+                                                    backgroundColor: softBg,
+                                                    color: accent,
+                                                }}
+                                            >
+                                                Catering Tier
+                                            </Badge>
+                                            {pkg.popular && (
+                                                <Badge className="rounded-full border-0 bg-wine px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-cream hover:bg-wine">
+                                                    <Sparkles className="mr-1 h-3 w-3 text-saffron-light" />
+                                                    Most Popular
+                                                </Badge>
+                                            )}
+                                        </div>
+
+                                        <h2 className="text-3xl md:text-4xl font-semibold font-serif text-foreground">
+                                            {pkg.name}
+                                        </h2>
+                                        <p className="mt-2 font-serif text-3xl md:text-4xl font-semibold text-brand-green tabular-nums">
+                                            {pkg.price}{" "}
+                                            <span className="font-sans text-sm font-medium text-muted-foreground">
+                                                / person
+                                            </span>
                                         </p>
+                                        {pkg.description && (
+                                            <p className="mx-auto mt-3 max-w-lg text-sm md:text-base italic text-muted-foreground leading-relaxed">
+                                                {pkg.description}
+                                            </p>
+                                        )}
+
+                                        <div className="mt-6 flex justify-center md:mt-0 md:block md:absolute md:top-8 md:right-8">
+                                            <QuoteDialog
+                                                packageName={pkg.name}
+                                                packageId={pkg.id}
+                                                trigger={
+                                                    <Button className="rounded-full bg-brand-green px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-green-deep transition-all flex items-center gap-2">
+                                                        Book This Menu
+                                                        <ArrowRight className="h-4 w-4" />
+                                                    </Button>
+                                                }
+                                            />
+                                        </div>
+                                    </CardHeader>
+
+                                    {pkg.images.length > 0 && (
+                                        <div className="bg-muted/30 px-6 md:px-10 py-6 border-b border-border/60">
+                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                                {pkg.images.map((src, idx) => (
+                                                    <div
+                                                        key={`${src}-${idx}`}
+                                                        className="relative aspect-square rounded-xl overflow-hidden shadow-sm ring-1 ring-border/60"
+                                                    >
+                                                        <Image
+                                                            src={src}
+                                                            alt={`${pkg.name} dish ${idx + 1}`}
+                                                            fill
+                                                            sizes="(min-width: 768px) 25vw, 50vw"
+                                                            className="object-cover transition-transform duration-500 hover:scale-105"
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
                                     )}
 
-                                    <div className="absolute top-6 right-6 hidden md:block">
-                                        <QuoteDialog
-                                            packageName={pkg.name}
-                                            trigger={
-                                                <Button className="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2">
-                                                    Book Menu{" "}
-                                                    <ArrowRight className="w-4 h-4" />
-                                                </Button>
-                                            }
-                                        />
-                                    </div>
-                                </CardHeader>
-
-                                {pkg.images.length > 0 && (
-                                    <div className="bg-muted/20 px-6 md:px-8 py-6">
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                            {pkg.images.map((src, idx) => (
-                                                <div
-                                                    key={`${src}-${idx}`}
-                                                    className="relative aspect-square rounded-lg overflow-hidden shadow-md"
-                                                >
-                                                    <Image
-                                                        src={src}
-                                                        alt={`${pkg.name} image ${idx + 1}`}
-                                                        fill
-                                                        sizes="(min-width: 768px) 25vw, 50vw"
-                                                        className="object-cover"
-                                                    />
-                                                </div>
-                                            ))}
+                                    <CardContent className="bg-card p-6 md:p-10">
+                                        <div className="grid md:grid-cols-2 gap-x-12 gap-y-8">
+                                            <div className="space-y-8">
+                                                <MenuSection
+                                                    title="Starch Selection"
+                                                    items={pkg.starch}
+                                                    icon={<ChefHat className="w-4 h-4" />}
+                                                />
+                                                <MenuSection
+                                                    title="Protein Selection"
+                                                    items={pkg.protein}
+                                                    icon={<Utensils className="w-4 h-4" />}
+                                                />
+                                            </div>
+                                            <div className="space-y-8">
+                                                <MenuSection
+                                                    title="Fresh Vegetables & Salads"
+                                                    items={pkg.vegetables}
+                                                    icon={<Leaf className="w-4 h-4" />}
+                                                />
+                                                <MenuSection
+                                                    title="Dessert & Sweet Treats"
+                                                    items={pkg.dessert || []}
+                                                    icon={<Coffee className="w-4 h-4" />}
+                                                />
+                                                <MenuSection
+                                                    title="Beverages"
+                                                    items={pkg.drinks || []}
+                                                    icon={<Wine className="w-4 h-4" />}
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
 
-                                <CardContent className="p-6 md:p-8 bg-white">
-                                    <div className="grid md:grid-cols-2 gap-8">
-                                        <div className="space-y-5">
-                                            <MenuSection
-                                                title="Starch Selection"
-                                                items={pkg.starch}
-                                                icon={
-                                                    <ChefHat className="w-5 h-5" />
-                                                }
-                                            />
-                                            <MenuSection
-                                                title="Protein Selection"
-                                                items={pkg.protein}
-                                                icon={
-                                                    <Utensils className="w-5 h-5" />
+                                        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border/70 pt-6 sm:flex-row">
+                                            <p className="text-xs text-muted-foreground">
+                                                Want to swap a dish or add live stations? We customise every package for your event.
+                                            </p>
+                                            <QuoteDialog
+                                                packageName={pkg.name}
+                                                packageId={pkg.id}
+                                                trigger={
+                                                    <Button className="w-full sm:w-auto rounded-full bg-brand-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-green-deep">
+                                                        Request a Quote
+                                                        <ArrowRight className="ml-2 h-4 w-4" />
+                                                    </Button>
                                                 }
                                             />
                                         </div>
-                                        <div className="space-y-5">
-                                            <MenuSection
-                                                title="Fresh Vegetables"
-                                                items={pkg.vegetables}
-                                                icon={
-                                                    <Leaf className="w-5 h-5" />
-                                                }
-                                            />
-                                            <MenuSection
-                                                title="Dessert & Sweet Treats"
-                                                items={pkg.dessert || []}
-                                                icon={
-                                                    <Coffee className="w-5 h-5" />
-                                                }
-                                            />
-                                            <MenuSection
-                                                title="Beverages"
-                                                items={pkg.drinks || []}
-                                                icon={
-                                                    <Wine className="w-5 h-5" />
-                                                }
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-6 flex justify-center md:hidden">
-                                        <QuoteDialog
-                                            packageName={pkg.name}
-                                            trigger={
-                                                <button className="bg-primary hover:bg-primary/90 text-white px-10 py-4 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2">
-                                                    Book This Menu{" "}
-                                                    <ArrowRight className="w-5 h-5" />
-                                                </button>
-                                            }
-                                        />
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </TabsContent>
-                    ))}
+                                    </CardContent>
+                                </Card>
+                            </TabsContent>
+                        );
+                    })}
                 </Tabs>
             </div>
 
             <Link
                 href="/custom-menu"
-                className="fixed bottom-8 right-8 bg-secondary hover:bg-secondary/90 text-primary px-6 py-4 rounded-full font-bold shadow-2xl hover:scale-105 transition-all flex items-center gap-2 z-40 animate-in slide-in-from-right duration-500"
+                className="fixed bottom-6 right-6 rounded-full bg-forest px-5 py-3.5 text-sm font-semibold text-cream shadow-elevated ring-1 ring-brand-leaf/40 transition-transform hover:-translate-y-0.5 hover:bg-brand-green flex items-center gap-2 z-40"
             >
-                <ChefHat className="w-5 h-5" />
+                <ChefHat className="w-4 h-4 text-saffron-light" />
                 Build a Custom Menu
             </Link>
         </div>

@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { requirePagePermission } from "@/lib/auth/guards";
 import UserForm from "../UserForm";
 
-export default function NewUserPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewUserPage() {
+    await requirePagePermission("users:read");
     return (
         <div className="space-y-6">
             <div>

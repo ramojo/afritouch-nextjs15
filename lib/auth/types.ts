@@ -5,6 +5,10 @@ export interface SessionPayload {
     role: Role;
     /** Optional human-readable handle (username for local, email/clerk id for clerk). */
     username?: string;
+    /** Session record id (local auth only) — enables server-side revocation. */
+    sid?: string;
+    /** Token expiry as Unix seconds (local auth only). */
+    exp?: number;
 }
 
 export interface AuthAdapter {

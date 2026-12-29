@@ -39,6 +39,16 @@
   --color-chart-4: hsl(var(--chart-4));
   --color-chart-5: hsl(var(--chart-5));
 
+  --color-forest: hsl(var(--forest));
+  --color-brand-green: hsl(var(--brand-green));
+  --color-brand-green-deep: hsl(var(--brand-green-deep));
+  --color-brand-leaf: hsl(var(--brand-leaf));
+  --color-wine: hsl(var(--wine));
+  --color-saffron: hsl(var(--saffron));
+  --color-saffron-light: hsl(var(--saffron-light));
+  --color-paprika: hsl(var(--paprika));
+  --color-cream: hsl(var(--cream));
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -46,82 +56,191 @@
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
   --font-display: var(--font-fraunces), Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgba(15, 32, 22, 0.04), 0 12px 32px -20px rgba(15, 32, 22, 0.22);
+  --shadow-elevated: 0 2px 6px rgba(15, 32, 22, 0.06), 0 24px 56px -24px rgba(15, 32, 22, 0.3);
 }
 
-/* 
-  Variable definitions. 
-  Note: We use the raw HSL channel values here because the config 
-  (or the @theme block above) wraps them in hsl().
+/*
+  Colours sampled directly from the Afritouch logo:
+    brand-green   #008037  (146 100% 25%) — emblem / primary action
+    wine          #5d0505  (  0  90% 19%) — logotype / secondary accent
+    brand-leaf    #57a834  (102  53% 43%) — leaf highlight
+  Warm cream, forest ink and paprika round it out into a foodie, editorial
+  palette that still feels composed enough for a corporate catering brand.
 */
 :root {
-  --background: 46 60% 98.5%;
-  /* Warm cream — fresh and appetising rather than clinical white */
-  --foreground: 152 45% 20%;
-  /* Deep fresh green text for high contrast and brand alignment */
+  --background: 40 55% 96%;
+  --foreground: 142 28% 11%;
   --card: 0 0% 100%;
-  --card-foreground: 152 45% 20%;
+  --card-foreground: 142 28% 11%;
   --popover: 0 0% 100%;
-  --popover-foreground: 152 45% 20%;
-  --primary: 151 55% 34%;
-  /* Fresh, vibrant leaf green */
+  --popover-foreground: 142 28% 11%;
+  --primary: 146 100% 25%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 38 95% 55%;
-  /* Warm mango / amber */
-  --secondary-foreground: 152 45% 20%;
-  --muted: 140 40% 96%;
-  --muted-foreground: 152 22% 40%;
-  --accent: 38 95% 55%;
-  --accent-foreground: 152 45% 20%;
-  --destructive: 0 84.2% 60.2%;
+  --secondary: 0 90% 19%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 140 20% 93%;
+  --muted-foreground: 145 12% 38%;
+  --accent: 140 42% 92%;
+  --accent-foreground: 146 100% 20%;
+  --destructive: 0 72% 42%;
   --destructive-foreground: 0 0% 98%;
-  --border: 146 28% 88%;
-  --input: 146 28% 88%;
-  --ring: 151 55% 34%;
-  --radius: 0.5rem;
-  --chart-1: 151 55% 34%;
-  --chart-2: 38 95% 55%;
-  --chart-3: 12 80% 60%;
-  /* Warm coral pop for life */
-  --chart-4: 168 60% 42%;
-  --chart-5: 27 87% 67%;
+  --border: 43 24% 86%;
+  --input: 43 22% 83%;
+  --ring: 146 100% 25%;
+  --forest: 142 36% 9%;
+  --brand-green: 146 100% 25%;
+  --brand-green-deep: 146 100% 20%;
+  --brand-leaf: 102 53% 43%;
+  --wine: 0 90% 19%;
+  --saffron: 41 62% 48%;
+  --saffron-light: 42 73% 62%;
+  --paprika: 14 62% 44%;
+  --cream: 40 55% 96%;
+  --radius: 0.9rem;
+  --chart-1: 146 100% 25%;
+  --chart-2: 0 90% 19%;
+  --chart-3: 41 62% 48%;
+  --chart-4: 102 53% 43%;
+  --chart-5: 14 62% 44%;
 }
 
 .dark {
-  --background: 152 38% 8%;
-  --foreground: 0 0% 98%;
-  --card: 152 36% 11%;
-  --card-foreground: 0 0% 98%;
-  --popover: 152 36% 11%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 38 95% 55%;
-  /* Warm amber as primary in dark mode for contrast */
-  --primary-foreground: 152 45% 16%;
-  --secondary: 151 35% 22%;
+  --background: 142 30% 7%;
+  --foreground: 40 35% 96%;
+  --card: 142 26% 10%;
+  --card-foreground: 40 35% 96%;
+  --popover: 142 26% 10%;
+  --popover-foreground: 40 35% 96%;
+  --primary: 146 80% 42%;
+  --primary-foreground: 142 40% 7%;
+  --secondary: 0 62% 42%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 152 30% 18%;
-  --muted-foreground: 152 16% 70%;
-  --accent: 151 40% 24%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
+  --muted: 142 18% 16%;
+  --muted-foreground: 140 12% 68%;
+  --accent: 146 24% 18%;
+  --accent-foreground: 102 53% 72%;
+  --destructive: 0 62% 45%;
   --destructive-foreground: 0 0% 98%;
-  --border: 152 30% 20%;
-  --input: 152 30% 20%;
-  --ring: 38 95% 55%;
-  --chart-1: 38 95% 55%;
-  --chart-2: 151 55% 45%;
-  --chart-3: 12 80% 62%;
-  --chart-4: 168 60% 50%;
-  --chart-5: 340 75% 60%;
+  --border: 142 16% 20%;
+  --input: 142 16% 22%;
+  --ring: 146 80% 42%;
+  --forest: 142 36% 6%;
+  --brand-green: 146 80% 42%;
+  --brand-green-deep: 146 85% 32%;
+  --brand-leaf: 102 53% 52%;
+  --wine: 0 62% 38%;
+  --saffron: 41 68% 58%;
+  --saffron-light: 42 78% 70%;
+  --paprika: 14 62% 58%;
+  --cream: 40 30% 14%;
+  --chart-1: 146 80% 42%;
+  --chart-2: 0 62% 48%;
+  --chart-3: 41 68% 58%;
+  --chart-4: 102 53% 52%;
+  --chart-5: 14 62% 58%;
 }
 
 @layer base {
   * {
-    border-color: var(--border);
+    border-color: hsl(var(--border));
   }
 
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, .font-serif, .font-display {
+    font-variation-settings: "SOFT" 45, "WONK" 0, "opsz" 72;
+  }
+
+  ::selection {
+    background-color: hsl(var(--brand-green) / 0.2);
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-xl border border-border/80 bg-card;
+    box-shadow: var(--shadow-card);
+  }
+
+  .surface-elevated {
+    @apply rounded-2xl border border-border/80 bg-card;
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .brand-rule {
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--brand-green)) 0%,
+      hsl(var(--brand-leaf)) 42%,
+      hsl(var(--saffron)) 72%,
+      hsl(var(--wine)) 100%
+    );
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-wine dark:text-saffron-light;
+  }
+
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.5px;
+    border-radius: 9999px;
+    background-color: hsl(var(--brand-green));
+  }
+
+  .eyebrow-light {
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-saffron-light;
+  }
+
+  .eyebrow-light::before {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.5px;
+    border-radius: 9999px;
+    background-color: hsl(var(--brand-leaf));
+  }
+
+  .menu-rule {
+    @apply h-px w-full bg-border;
+  }
+
+  .nav-link {
+    @apply relative inline-flex items-center rounded-full px-4 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white;
+  }
+
+  .nav-link[data-active="true"] {
+    @apply bg-brand-green text-white shadow-sm;
+  }
+
+  .admin-nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground;
+  }
+
+  .admin-nav-link[data-active="true"] {
+    @apply bg-primary text-primary-foreground shadow-sm;
+  }
+
+  .admin-input {
+    @apply w-full rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40;
+  }
+
+  .glass-bar {
+    background: linear-gradient(180deg, rgba(15, 32, 22, 0.96), rgba(15, 32, 22, 0.88));
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid rgba(87, 168, 52, 0.25);
+    box-shadow: 0 12px 40px -24px rgba(15, 32, 22, 0.72);
   }
 }
 

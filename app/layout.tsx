@@ -6,13 +6,14 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { ClerkProvider } from "@clerk/nextjs";
 import { isClerk } from "@/lib/config";
 
-// Fraunces: a warm, characterful display serif — appetising and editorial
-// rather than the formal, "officey" Playfair.
+// Fraunces: refined, warm editorial display serif (tuned SOFT 45 / WONK 0) —
+// appetising for menus and composed enough for corporate hospitality.
 const fraunces = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-fraunces",
   display: "swap",
-  axes: ["SOFT", "opsz"],
+  axes: ["SOFT", "WONK", "opsz"],
 });
 
 // Plus Jakarta Sans: a friendly, modern body face with rounded warmth.

@@ -446,10 +446,11 @@ export default function AboutUsPage() {
             {/* Contact CTA */}
             <section
                 id="contact"
-                className="py-24 bg-linear-to-br from-primary via-primary to-amber-900 text-primary-foreground"
+                className="py-24 bg-forest text-white"
             >
                 <div className="container px-4 md:px-6 max-w-4xl mx-auto text-center space-y-8">
-                    <h2 className="text-3xl md:text-5xl font-bold font-serif text-amber-300">
+                    <p className="eyebrow !text-[#e8a870]">Get in touch</p>
+                    <h2 className="text-3xl md:text-5xl font-semibold font-serif tracking-tight text-white">
                         Let&apos;s Cater Your Next Event
                     </h2>
                     <p className="text-xl text-white/85 max-w-2xl mx-auto leading-relaxed">

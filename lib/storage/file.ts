@@ -13,13 +13,24 @@ import {
 import { Quote, QuoteInput, QuotePatch, QuoteLineItem } from "@/app/types/quote";
 import { itemIdFromName } from "@/lib/menu-catalog";
 import { estimatedQuoteTotal } from "@/lib/menu-catalog";
-import { PackageStore, MenuItemStore, QuoteStore, Storage, UserStore } from "./types";
+import {
+    AuditLogStore,
+    PackageStore,
+    MenuItemStore,
+    QuoteStore,
+    SessionStore,
+    Storage,
+    UserStore,
+} from "./types";
+import { AuditEntry, AuditLogInput } from "@/lib/audit-types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const PACKAGES_FILE = path.join(DATA_DIR, "packages.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const MENU_ITEMS_FILE = path.join(DATA_DIR, "menu-items.json");
 const QUOTES_FILE = path.join(DATA_DIR, "quotes.json");
+const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
+const AUDIT_FILE = path.join(DATA_DIR, "audit-logs.json");
 
 async function readJson<T>(file: string, fallback: T): Promise<T> {
     try {
@@ -386,11 +397,79 @@ const fileQuoteStore: QuoteStore = {
     },
 };
 
+interface SessionRecord {
+    id: string;
+    userId: string;
+    expiresAt: string;
+}
+
+const fileSessionStore: SessionStore = {
+    async get(id) {
+        const all = await readJson<SessionRecord[]>(SESSIONS_FILE, []);
+        return all.find((s) => s.id === id) ?? null;
+    },
+    async create(session) {
+        const all = await readJson<SessionRecord[]>(SESSIONS_FILE, []);
+        const next = all.filter((s) => s.id !== session.id);
+        next.push(session);
+        await writeJson(SESSIONS_FILE, next);
+    },
+    async delete(id) {
+        const all = await readJson<SessionRecord[]>(SESSIONS_FILE, []);
+        await writeJson(
+            SESSIONS_FILE,
+            all.filter((s) => s.id !== id),
+        );
+    },
+    async deleteForUser(userId) {
+        const all = await readJson<SessionRecord[]>(SESSIONS_FILE, []);
+        await writeJson(
+            SESSIONS_FILE,
+            all.filter((s) => s.userId !== userId),
+        );
+    },
+};
+
+const fileAuditLogStore: AuditLogStore = {
+    async list(opts) {
+        let all = await readJson<AuditEntry[]>(AUDIT_FILE, []);
+        if (opts?.action) all = all.filter((e) => e.action === opts.action);
+        if (opts?.actorId) all = all.filter((e) => e.actorId === opts.actorId);
+        all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        const offset = opts?.offset ?? 0;
+        return opts?.limit != null
+            ? all.slice(offset, offset + opts.limit)
+            : all.slice(offset);
+    },
+    async create(input: AuditLogInput) {
+        const all = await readJson<AuditEntry[]>(AUDIT_FILE, []);
+        const entry: AuditEntry = {
+            id: crypto.randomUUID(),
+            actorId: input.actorId,
+            actorName: input.actorName,
+            actorRole: input.actorRole,
+            action: input.action,
+            targetType: input.targetType,
+            targetId: input.targetId ?? null,
+            summary: input.summary ?? "",
+            changes: input.changes ?? null,
+            metadata: input.metadata ?? null,
+            createdAt: new Date().toISOString(),
+        };
+        // Keep the log bounded on file-backed dev installs.
+        const next = [entry, ...all].slice(0, 5000);
+        await writeJson(AUDIT_FILE, next);
+        return entry;
+    },
+};
+
 const fileStorage: Storage = {
     packages: filePackageStore,
     menuItems: fileMenuItemStore,
     quotes: fileQuoteStore,
     users: fileUserStore,
+    sessions: fileSessionStore,
+    auditLogs: fileAuditLogStore,
 };
 
 export default fileStorage;

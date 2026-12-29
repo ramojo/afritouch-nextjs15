@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
+import { authorizeApi } from "@/lib/auth/guards";
+import { recordAudit } from "@/lib/audit";
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
@@ -23,6 +25,8 @@ function extFor(mime: string): string {
 }
 
 export async function POST(req: NextRequest) {
+    const auth = await authorizeApi("upload:write", req);
+    if (!auth.ok) return auth.response;
     let form: FormData;
     try {
         form = await req.formData();
@@ -52,5 +56,12 @@ export async function POST(req: NextRequest) {
     await fs.writeFile(filePath, buffer);
 
     const url = `/uploads/${filename}`;
+    await recordAudit(auth.session, {
+        action: "image.uploaded",
+        targetType: "image",
+        targetId: filename,
+        summary: `Uploaded ${file.name} (${Math.round(file.size / 1024)} KB)`,
+        metadata: { originalName: file.name, size: file.size, url },
+    });
     return NextResponse.json({ url });
 }

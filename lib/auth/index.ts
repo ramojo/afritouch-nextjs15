@@ -1,9 +1,5 @@
 import { config } from "@/lib/config";
-import localAdapter, {
-    SESSION_COOKIE,
-    makeSessionToken,
-    verifySessionToken,
-} from "./local";
+import localAdapter from "./local-adapter";
 import clerkAdapter from "./clerk";
 import { AuthAdapter, SessionPayload } from "./types";
 
@@ -29,6 +25,6 @@ export async function requireSuperadmin(): Promise<SessionPayload> {
     return s;
 }
 
-// Re-exports needed by local-auth code paths (login/logout/proxy).
-export { SESSION_COOKIE, makeSessionToken, verifySessionToken };
+// Token helpers are pure (no storage/pg imports) so proxy.ts stays lightweight.
+export { SESSION_COOKIE, makeSessionToken, verifySessionToken } from "./local";
 export type { SessionPayload };

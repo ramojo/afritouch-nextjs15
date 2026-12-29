@@ -7,7 +7,7 @@ export default async function CustomMenuPage() {
     const items = await listMenuItems({ active: true });
 
     return (
-        <div className="min-h-screen bg-linear-to-b from-background to-muted/20 px-4 py-10 pt-28 md:px-8">
+        <div className="min-h-screen bg-background px-4 py-10 pt-28 md:px-8">
             <div className="mx-auto max-w-6xl space-y-6">
                 <div className="text-center">
                     <h1 className="font-serif text-4xl font-bold text-primary md:text-5xl">

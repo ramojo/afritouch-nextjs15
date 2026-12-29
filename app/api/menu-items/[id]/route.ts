@@ -6,7 +6,8 @@ import {
     MenuCategory,
     isMenuIconKey,
 } from "@/app/types/menu";
-import { getSession } from "@/lib/auth";
+import { authorizeApi } from "@/lib/auth/guards";
+import { buildChanges, recordAudit } from "@/lib/audit";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -18,10 +19,10 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 }
 
 export async function PUT(req: NextRequest, { params }: Ctx) {
-    if (!(await getSession())) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await authorizeApi("menu:write", req);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
+    const before = await getMenuItem(id);
     let body: Partial<MenuItemPatch>;
     try {
         body = await req.json();
@@ -48,15 +49,40 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
     }
     const updated = await updateMenuItem(id, body as MenuItemPatch);
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    const changes = buildChanges(
+        before as unknown as Record<string, unknown>,
+        updated as unknown as Record<string, unknown>,
+    );
+    await recordAudit(auth.session, {
+        action: changes?.pricePerPerson ? "menu_item.price.updated" : "menu_item.updated",
+        targetType: "menu_item",
+        targetId: id,
+        summary: `Updated "${updated.name}"${
+            changes?.pricePerPerson
+                ? ` (KES ${before?.pricePerPerson ?? "—"} → KES ${updated.pricePerPerson})`
+                : ""
+        }`,
+        changes,
+    });
     return NextResponse.json(updated);
 }
 
-export async function DELETE(_req: NextRequest, { params }: Ctx) {
-    if (!(await getSession())) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+export async function DELETE(req: NextRequest, { params }: Ctx) {
+    const auth = await authorizeApi("menu:write", req);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
+    const before = await getMenuItem(id);
     const ok = await deleteMenuItem(id);
     if (!ok) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    await recordAudit(auth.session, {
+        action: "menu_item.deleted",
+        targetType: "menu_item",
+        targetId: id,
+        summary: `Deleted "${before?.name ?? id}"`,
+        changes: buildChanges(
+            before as unknown as Record<string, unknown>,
+            null,
+        ),
+    });
     return NextResponse.json({ ok: true });
 }

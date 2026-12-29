@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { requirePagePermission } from "@/lib/auth/guards";
 import PackageForm from "../../PackageForm";
 
-export default function NewPackagePage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewPackagePage() {
+    await requirePagePermission("packages:read");
     return (
         <div className="space-y-6">
             <div>

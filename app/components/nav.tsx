@@ -1,87 +1,105 @@
-// Create navigation that has home which will be a favicon, about us and a gallery
 'use client';
-import { useState, useEffect } from 'react';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
-import {
-    NavigationMenu,
-    NavigationMenuItem,
-    NavigationMenuLink,
-    NavigationMenuList,
-} from "@/components/ui/navigation-menu"
-import AdminMenu from "@/app/components/AdminMenu";
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import AdminMenu from '@/app/components/AdminMenu';
 
 const links = [
-    { href: "/", label: "Home" },
-    { href: "/about", label: "About Us" },
-    { href: "/packages", label: "Packages" },
-    { href: "/gallery", label: "Gallery" },
+    { href: '/', label: 'Home' },
+    { href: '/about', label: 'About' },
+    { href: '/packages', label: 'Packages' },
+    { href: '/custom-menu', label: 'Custom Menu' },
+    { href: '/gallery', label: 'Gallery' },
 ];
-
-const linkClass =
-    "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:text-amber-400 focus:text-amber-400 focus:outline-none disabled:pointer-events-none disabled:opacity-50 text-white data-[active]:bg-accent/50 data-[state=open]:bg-accent/50";
 
 export default function Nav() {
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
 
-    // Close the mobile menu whenever the route changes
     useEffect(() => {
         setOpen(false);
     }, [pathname]);
 
+    const isActive = (href: string) =>
+        href === '/' ? pathname === '/' : pathname?.startsWith(href) ?? false;
+
     return (
         <>
             {/* Desktop navigation */}
-            <NavigationMenu className="hidden md:flex">
-                <NavigationMenuList className="flex space-x-6">
-                    {links.map((link) => (
-                        <NavigationMenuItem key={link.href}>
-                            <NavigationMenuLink asChild className={linkClass}>
-                                <Link href={link.href}>{link.label}</Link>
-                            </NavigationMenuLink>
-                        </NavigationMenuItem>
-                    ))}
-                    <NavigationMenuItem>
-                        <AdminMenu />
-                    </NavigationMenuItem>
-                </NavigationMenuList>
-            </NavigationMenu>
-
-            {/* Mobile hamburger button */}
-            <button
-                type="button"
-                aria-label={open ? "Close menu" : "Open menu"}
-                aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
-                className="inline-flex items-center justify-center rounded-md p-2 text-white transition-colors hover:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 md:hidden"
-            >
-                {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-
-            {/* Mobile menu panel */}
-            <div
-                className={`absolute left-0 right-0 top-full origin-top overflow-hidden bg-primary/95 backdrop-blur-sm shadow-md transition-all duration-300 md:hidden ${
-                    open ? "max-h-96 opacity-100" : "max-h-0 opacity-0 pointer-events-none"
-                }`}
-            >
-                <nav className="flex flex-col px-4 py-2">
+            <div className="hidden items-center gap-5 md:flex">
+                <nav className="flex items-center gap-1" aria-label="Main navigation">
                     {links.map((link) => (
                         <Link
                             key={link.href}
                             href={link.href}
-                            onClick={() => setOpen(false)}
-                            className="rounded-md px-4 py-3 text-base font-medium text-white transition-colors hover:text-amber-400"
+                            data-active={isActive(link.href)}
+                            className="nav-link"
                         >
                             {link.label}
                         </Link>
                     ))}
-                    <div className="mt-1 border-t border-white/15 pt-1">
-                        <AdminMenu variant="mobile" onNavigate={() => setOpen(false)} />
-                    </div>
                 </nav>
+                <div className="flex items-center gap-3 border-l border-white/15 pl-5">
+                    <Link
+                        href="/#contact"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-cream px-4 py-2 text-xs font-semibold text-forest shadow-sm transition-all hover:bg-white hover:shadow"
+                    >
+                        Request a Quote
+                        <ArrowUpRight className="h-3.5 w-3.5 text-brand-green" />
+                    </Link>
+                    <AdminMenu />
+                </div>
             </div>
+
+            {/* Mobile trigger */}
+            <button
+                type="button"
+                aria-label={open ? 'Close menu' : 'Open menu'}
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition-colors hover:bg-white/10 hover:text-white md:hidden"
+            >
+                {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+
+            {/* Mobile drawer */}
+            {open && (
+                <>
+                    <button
+                        type="button"
+                        aria-label="Close menu"
+                        onClick={() => setOpen(false)}
+                        className="fixed inset-0 top-16 z-40 bg-black/45 backdrop-blur-sm md:hidden"
+                    />
+                    <div className="absolute inset-x-0 top-16 z-50 border-b border-brand-leaf/25 bg-forest/95 px-4 pb-5 pt-3 shadow-2xl backdrop-blur-xl md:hidden">
+                        <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+                            {links.map((link) => (
+                                <Link
+                                    key={link.href}
+                                    href={link.href}
+                                    data-active={isActive(link.href)}
+                                    onClick={() => setOpen(false)}
+                                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/85 data-[active=true]:bg-brand-green data-[active=true]:text-white"
+                                >
+                                    {link.label}
+                                </Link>
+                            ))}
+                        </nav>
+                        <Link
+                            href="/#contact"
+                            onClick={() => setOpen(false)}
+                            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-cream px-4 py-2.5 text-sm font-semibold text-forest"
+                        >
+                            Request a Quote <ArrowUpRight className="h-4 w-4 text-brand-green" />
+                        </Link>
+                        <div className="mt-3 border-t border-white/10 pt-2">
+                            <AdminMenu variant="mobile" onNavigate={() => setOpen(false)} />
+                        </div>
+                    </div>
+                </>
+            )}
         </>
     );
 }

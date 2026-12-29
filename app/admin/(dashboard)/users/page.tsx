@@ -2,11 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { listUsers } from "@/lib/users";
 import { getSession, managesUsersExternally } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth/guards";
 import DeleteUserButton from "./DeleteUserButton";
 
 export const dynamic = "force-dynamic";
 
 export default async function UsersPage() {
+    await requirePagePermission("users:read");
     if (managesUsersExternally) {
         redirect("/admin");
     }
@@ -59,7 +61,7 @@ export default async function UsersPage() {
                                     )}
                                 </td>
                                 <td className="px-4 py-3">
-                                    <span className="rounded-full bg-secondary text-primary px-2 py-0.5 text-xs">
+                                    <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium">
                                         {u.role}
                                     </span>
                                 </td>

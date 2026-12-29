@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { listPackages } from "@/lib/packages";
+import { requirePagePermission } from "@/lib/auth/guards";
 import DeletePackageButton from "./DeletePackageButton";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+    await requirePagePermission("packages:read");
     const packages = await listPackages();
 
     return (
@@ -61,7 +63,7 @@ export default async function AdminDashboardPage() {
                                         {pkg.name}
                                     </h2>
                                     {pkg.popular && (
-                                        <span className="text-xs rounded-full bg-secondary text-primary px-2 py-0.5">
+                                        <span className="text-xs rounded-full bg-secondary/12 text-secondary px-2 py-0.5 font-medium">
                                             Popular
                                         </span>
                                     )}
